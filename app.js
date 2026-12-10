@@ -58,7 +58,7 @@ const store = MongoStore.create({
   touchAfter: 24*3600,
 });
 
-store.on("error", () => {
+store.on("error", (err) => {
   console.log("ERROR in MONGO SESSION STORE", err);
 });
 
@@ -103,27 +103,30 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 
-app.all("*", (req, res, next) => {
-  next(new ExpressError(404, "Page Not Found"));
+app.get("/", (req, res) => {
+    res.redirect("/listings");
 });
 
-// Handle favicon request
+//Handle favicon request
 app.get("/favicon.ico", (req, res) => {
     res.status(204).end();
 });
 
-// app.use((req, res, next) => {
-//   console.log("404 URL:", req.method, req.originalUrl);
-//   next(new ExpressError(404, "Page Not Found"));
-// });
-
-// app.use((err, req, res, next) => {
-//   let { statusCode = 500, message = "Something went wrong!" } = err;
-//   res.status(statusCode).render("error.ejs", { message });
-// });
-
-
-
-app.listen(8080, () => {
-  console.log("server is listening to port 8080");
+app.all("*", (req, res, next) => {
+  next(new ExpressError(404, "Page Not Found"));
 });
+
+
+app.use((err, req, res, next) => {
+  let { statusCode = 500, message = "Something went wrong!" } = err;
+  res.status(statusCode).render("error.ejs", { message });
+});
+
+
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
+    console.log(`server is listening to port ${PORT}`);
+});
+
+
